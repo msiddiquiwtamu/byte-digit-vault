@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Byte's Fine-Tuned Neural Digit Vault</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <div>
+      <p class="eyebrow">AI Summer Camp Activity</p>
+      <h1>Byte's Fine-Tuned Neural Digit Vault</h1>
+      <p class="subtitle">Byte already knows a little about digits. Your team will fine-tune its neural network with your own handwriting, then use that AI to unlock three vault doors. Each door reveals part of the final winning phrase.</p>
+    </div>
+    <div class="badge" aria-label="Robot badge">🤖🔐</div>
+  </header>
+
+  <main class="layout">
+    <section class="card story-card wide-card">
+      <div class="section-title">
+        <h2>Mission Story</h2>
+        <p>Byte has locked the AI lab vault. The door codes are known, but the keypad only accepts digits that Byte recognizes from your handwriting. Byte comes with starter training, but your team must fine-tune it so it understands how you write.</p>
+      </div>
+      <div class="story-grid">
+        <div class="story-step"><strong>1</strong><span>Start with Byte's built-in starter model, then fine-tune it with your handwriting. Each drawing becomes 21 training samples.</span></div>
+        <div class="story-step"><strong>2</strong><span>Fine-tune and retrain Byte.</span></div>
+        <div class="story-step"><strong>3</strong><span>Draw each door code digit. If Byte reads it correctly, the door opens.</span></div>
+      </div>
+    </section>
+
+    <section class="card canvas-card">
+      <div class="section-title">
+        <h2>Draw Here</h2>
+        <p>Use this same drawing pad for training, testing, and unlocking doors.</p>
+      </div>
+      <canvas id="drawCanvas" width="280" height="280" aria-label="Drawing canvas for handwritten digit"></canvas>
+      <div class="button-row">
+        <button id="clearBtn" class="secondary">Clear</button>
+        <button id="predictBtn">Test Byte</button>
+      </div>
+    </section>
+
+    <section class="card train-card">
+      <div class="section-title">
+        <h2>1. Fine-Tune Byte</h2>
+        <p>Byte already has starter knowledge. Select the true digit, draw it your way, and add it as a fine-tuning example.</p>
+      </div>
+      <div class="label-grid" id="labelGrid" aria-label="Digit label buttons"></div>
+      <button id="addExampleBtn" class="wide">Add Fine-Tuning Example + 20 Augmented Copies</button>
+      <div class="mini-note">Camp tip: this vault uses digits 2, 5, 7, 8, and 9. Byte starts with built-in training, but teams should still add at least 2–3 handwritten examples for each of those digits. Each drawing automatically creates 20 augmented copies with small shifts, rotations, and size changes.</div>
+      <div class="button-row">
+        <button id="trainBtn" class="success">Fine-Tune / Retrain Neural Network</button>
+        <button id="resetBtn" class="danger">Reset Data</button>
+      </div>
+    </section>
+
+    <section class="card result-card">
+      <div class="section-title">
+        <h2>2. Byte's Guess</h2>
+        <p>Draw a new digit and test whether Byte learned your handwriting style.</p>
+      </div>
+      <div id="trainStatus" class="mini-note">Loading Byte's starter model...</div>
+      <div id="predictionBox" class="prediction-box">
+        <span class="muted">No prediction yet.</span>
+      </div>
+      <div id="topGuesses" class="top-guesses"></div>
+      <div class="score-panel">
+        <div><strong id="testCount">0</strong><span> Tests</span></div>
+        <div><strong id="correctCount">0</strong><span> Correct</span></div>
+        <div><strong id="accuracyValue">0%</strong><span> Accuracy</span></div>
+      </div>
+      <div class="button-row">
+        <button id="markCorrectBtn" class="secondary">Mark Correct</button>
+        <button id="markWrongBtn" class="secondary">Mark Wrong</button>
+      </div>
+    </section>
+
+    <section class="card vault-card wide-card">
+      <div class="section-title">
+        <h2>3. Unlock the Digit Vault</h2>
+        <p>Every team knows the door codes. Each code has 5 digits. The challenge is whether your fine-tuned AI can recognize each handwritten digit one by one.</p>
+      </div>
+
+      <div class="door-grid" id="doorGrid"></div>
+
+      <div class="unlock-panel">
+        <div>
+          <p class="small-label">Current Door</p>
+          <h3 id="currentDoorTitle">Door 1</h3>
+          <p id="currentDoorInstruction">Draw the first digit in the code.</p>
+        </div>
+        <div class="code-box">
+          <p class="small-label">Code to draw</p>
+          <div id="activeCode" class="active-code">1 - 0</div>
+          <div id="codeProgress" class="code-progress">Next digit: 1</div>
+        </div>
+        <div class="button-row vault-buttons">
+          <button id="tryDoorBtn" class="vault-button">Try This Door Digit</button>
+          <button id="resetGameBtn" class="secondary">Reset Doors</button>
+        </div>
+      </div>
+
+      <div id="vaultMessage" class="vault-message muted">Train Byte first, then unlock Door 1.</div>
+      <div class="final-phrase-panel">
+        <p class="small-label">Revealed phrase parts</p>
+        <div id="phraseParts" class="phrase-parts">_  _  _</div>
+        <div id="winnerBanner" class="winner-banner hidden">🏆 Vault unlocked! Your team discovered the complete phrase.</div>
+      </div>
+    </section>
+
+    <section class="card data-card">
+      <div class="section-title">
+        <h2>Training Data</h2>
+        <p>Byte's totals include built-in starter samples plus your team's fine-tuning samples.</p>
+      </div>
+      <div id="dataBars" class="data-bars"></div>
+      <div class="button-row">
+        <button id="exportBtn" class="secondary">Export Data</button>
+        <label class="file-label secondary" for="importFile">Import Data</label>
+        <input type="file" id="importFile" accept="application/json" />
+      </div>
+    </section>
+
+    <section class="card teacher-card">
+      <div class="section-title">
+        <h2>Teacher Mode</h2>
+        <p>Suggested classroom game.</p>
+      </div>
+      <ol>
+        <li>Teams start with Byte's built-in starter model for digits 2, 5, 7, 8, and 9.</li>
+        <li>Teams fine-tune Byte by adding their own handwriting for digits 2, 5, 7, 8, and 9.</li>
+        <li>Teams retrain, test, and then attempt Door 1, Door 2, and Door 3 by drawing each 5-digit code one digit at a time.</li>
+        <li>Each opened door reveals a phrase part.</li>
+        <li>The first team to report the complete phrase wins.</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer>
+    <p>AI lesson: starter model → fine-tuning data → neural-network retraining → testing → improvement → deployment.</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
